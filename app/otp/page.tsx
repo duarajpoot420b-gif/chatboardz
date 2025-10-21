@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation'; // ✅ Next.js ka router import
 
 const OtpPage = () => {
+  const router = useRouter(); // ✅ router initialize
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -13,8 +15,8 @@ const OtpPage = () => {
     const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(randomOtp);
     alert(`DEMO: Your OTP is ${randomOtp} (This is for testing only)`);
-    
-    // Client-side URL parameters get karo
+
+    // URL parameters se phone number lo
     const urlParams = new URLSearchParams(window.location.search);
     setPhoneWithCode(urlParams.get('phone') || '');
   }, []);
@@ -43,22 +45,23 @@ const OtpPage = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const enteredOtp = otp.join('');
-    
+
     if (enteredOtp.length === 6) {
       setIsLoading(true);
-      
+
       // Simulate OTP verification
       setTimeout(() => {
         setIsLoading(false);
-        
+
         if (enteredOtp === generatedOtp) {
           alert('✅ OTP Verified Successfully! Redirecting to chat...');
-          // IMPORTANT: Yahan chat page pe redirect karo
-          window.location.href = '/chat';
+
+          // ✅ Next.js redirect (no reload problem on Vercel)
+          router.push(`/chat?phone=${phoneWithCode}`);
+
         } else {
           alert('❌ Invalid OTP! Please try again.');
           setOtp(['', '', '', '', '', '']);
-          // Focus first input
           const firstInput = document.getElementById('otp-0');
           if (firstInput) (firstInput as HTMLInputElement).focus();
         }
@@ -96,10 +99,10 @@ const OtpPage = () => {
               We have sent a 6-digit code to <br />
               <strong>{phoneWithCode}</strong>
             </p>
-            
+
             {/* DEMO OTP Display - Testing ke liye */}
             <div style={{
-              background: '#fef2f2', 
+              background: '#fef2f2',
               border: '2px dashed #dc2626',
               padding: '10px',
               borderRadius: '8px',
@@ -133,8 +136,8 @@ const OtpPage = () => {
             </div>
 
             {/* Verify Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="next-button"
               disabled={otp.join('').length !== 6 || isLoading}
             >
@@ -149,25 +152,25 @@ const OtpPage = () => {
           {/* Resend OTP */}
           <div className="footer">
             <p className="footer-text">
-              Didn't receive code? {' '}
+              Didn't receive code?{' '}
               {timer > 0 ? (
                 <span>Resend in {timer}s</span>
               ) : (
-                <span 
-                  className="footer-link" 
+                <span
+                  className="footer-link"
                   onClick={handleResendOtp}
-                  style={{cursor: 'pointer'}}
+                  style={{ cursor: 'pointer' }}
                 >
                   Resend OTP
                 </span>
               )}
             </p>
-            
-            <p className="footer-text" style={{marginTop: '10px'}}>
-              <span 
-                className="footer-link" 
-                onClick={() => window.location.href = '/'}
-                style={{cursor: 'pointer'}}
+
+            <p className="footer-text" style={{ marginTop: '10px' }}>
+              <span
+                className="footer-link"
+                onClick={() => router.push('/')}
+                style={{ cursor: 'pointer' }}
               >
                 ← Change phone number
               </span>
